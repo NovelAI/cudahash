@@ -12,3 +12,6 @@ wheels/
 
 .hypothesis
 
+# Generated version file
+src/cudahash/_version.py
+
