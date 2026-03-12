@@ -31,6 +31,7 @@ provider = "scikit_build_core.metadata.setuptools_scm"
 write_to = "src/cudahash/_version.py"
 
 [tool.scikit-build]
+sdist.include = ["src/cudahash/_version.py"]
 wheel.expand-macos-universal-tags = false
 cmake.version = ">=3.18"
 ninja.version = ">=1.11"
