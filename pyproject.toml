@@ -1,0 +1,39 @@
+[build-system]
+requires = [
+    "scikit-build-core>=0.8.0",
+    "nanobind>=2.0.0",
+]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "cudahash"
+version = "0.1.0"
+description = "CUDA-accelerated BLAKE3 hashing for JAX"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "jax>=0.5.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=7.0.0",
+    "hypothesis",
+    "jax[cuda12]",
+    "blake3",
+]
+
+[tool.scikit-build]
+wheel.expand-macos-universal-tags = false
+cmake.version = ">=3.18"
+ninja.version = ">=1.11"
+build.verbose = true
+cmake.build-type = "Release"
+cmake.args = []
+wheel.packages = ["src/cudahash"]
+wheel.install-dir = "cudahash"
+
+[tool.scikit-build.cmake.define]
+SKBUILD = "ON"
+CUDAHASH_CUDA_ARCHS = { env = "CUDAHASH_CUDA_ARCHS" }
+CMAKE_VERBOSE_MAKEFILE = "ON"

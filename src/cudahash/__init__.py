@@ -1,0 +1,12 @@
+import jax
+import cudahash_lib.cudahash_ffi as cudahash_ffi
+
+from .ops import blake3_hash
+
+def _register_custom_calls():
+    for name, value in cudahash_ffi.get_ffi_registrations().items():
+        jax.ffi.register_ffi_target(name, value, platform="CUDA")
+
+_register_custom_calls()
+
+__all__ = ["blake3_hash"]
