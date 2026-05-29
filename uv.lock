@@ -7,6 +7,13 @@ resolution-markers = [
     "python_full_version < '3.12'",
 ]
 
+[options]
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer-span = "P7D"
+
+[options.exclude-newer-package]
+ty = false
+
 [[package]]
 name = "blake3"
 version = "1.0.8"
@@ -101,7 +108,6 @@ wheels = [
 
 [[package]]
 name = "cudahash"
-version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "jax" },

@@ -1,4 +1,5 @@
 #include <cstdint>
+#include <string>
 #include <cuda_runtime_api.h>
 #include <nanobind/nanobind.h>
 
@@ -10,7 +11,7 @@ namespace nb = nanobind;
 
 // Forward declarations for launch functions (defined in .cu files)
 namespace cudahash {
-void blake3_hash_launch(cudaStream_t stream,
+cudaError_t blake3_hash_launch(cudaStream_t stream,
                         const uint8_t* data,
                         int64_t input_len,
                         int64_t num_inputs,
@@ -18,7 +19,7 @@ void blake3_hash_launch(cudaStream_t stream,
                         uint32_t extra_flags,
                         uint32_t* chunk_cvs);
 
-void blake3_reduce_launch(cudaStream_t stream,
+cudaError_t blake3_reduce_launch(cudaStream_t stream,
                           uint32_t* ping,
                           uint32_t* pong,
                           int64_t num_inputs,
@@ -61,10 +62,21 @@ ffi::Error blake3_hash_impl(
     // Step 1: Hash all chunks in parallel
     // When there's only 1 chunk, it's the root — set ROOT flag on the last block
     uint32_t extra_flags = (num_chunks == 1) ? 0x08 : 0;  // ROOT = 1 << 3
-    cudahash::blake3_hash_launch(stream, data_ptr, input_len, num_inputs, num_chunks, extra_flags, ping);
+    cudaError_t err = cudahash::blake3_hash_launch(
+        stream, data_ptr, input_len, num_inputs, num_chunks, extra_flags, ping);
+    if (err != cudaSuccess) {
+        return ffi::Error(ffi::ErrorCode::kInternal,
+                          std::string("blake3_hash: chunk hash launch failed: ")
+                              + cudaGetErrorString(err));
+    }
 
     // Step 2: Tree reduction to produce final hash
-    cudahash::blake3_reduce_launch(stream, ping, pong, num_inputs, num_chunks, out_ptr);
+    err = cudahash::blake3_reduce_launch(stream, ping, pong, num_inputs, num_chunks, out_ptr);
+    if (err != cudaSuccess) {
+        return ffi::Error(ffi::ErrorCode::kInternal,
+                          std::string("blake3_hash: reduce launch failed: ")
+                              + cudaGetErrorString(err));
+    }
 
     return ffi::Error::Success();
 }
